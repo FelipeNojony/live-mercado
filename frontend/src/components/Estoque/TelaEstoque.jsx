@@ -2,8 +2,8 @@
    TELA DE RETAGUARDA: PRODUTOS, ESTOQUE, VALIDADE E IMPORTAÇÃO DE XML
    ============================================================================ */
 import { useState, useEffect } from 'react';
-import { supabase } from '../services/supabaseClient.js';
-import { formatarMoeda } from '../utils/balancaParser.js';
+import { supabase } from '../../services/supabaseClient.js';
+import { formatarMoeda } from '../../utils/balancaParser.js';
 import { ModalProduto } from './ModalProduto.jsx';
 import { ModalMovimentacao } from './ModalMovimentacao.jsx';
 import { ModalImportarXML } from './ModalImportarXML.jsx';

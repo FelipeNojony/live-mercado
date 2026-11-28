@@ -3,9 +3,9 @@
    Cruza itens da nota com o catálogo pelo EAN e dá entrada atômica no estoque
    ============================================================================ */
 import { useState } from 'react';
-import { supabase } from '../services/supabaseClient.js';
-import { lerXmlNfe } from '../utils/xmlNfeParser.js';
-import { formatarMoeda } from '../utils/balancaParser.js';
+import { supabase } from '../../services/supabaseClient.js';
+import { lerXmlNfe } from '../../utils/xmlNfeParser.js';
+import { formatarMoeda } from '../../utils/balancaParser.js';
 
 export function ModalImportarXML({ empresaId, usuarioId, produtosExistentes, aberto, aoFechar, aoConcluir }) {
   const [dadosNota, setDadosNota] = useState(null);

@@ -3,8 +3,8 @@
    Operação orientada a teclado/leitor, persistência local e impressão 80mm
    ============================================================================ */
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '../services/supabaseClient.js';
-import { interpretarEntradaPDV, formatarMoeda } from '../utils/balancaParser.js';
+import { supabase } from '../../services/supabaseClient.js';
+import { interpretarEntradaPDV, formatarMoeda } from '../../utils/balancaParser.js';
 import { ModalBuscaProduto } from './ModalBuscaProduto.jsx';
 import { ModalPagamento } from './ModalPagamento.jsx';
 import { CupomNaoFiscal } from './CupomNaoFiscal.jsx';

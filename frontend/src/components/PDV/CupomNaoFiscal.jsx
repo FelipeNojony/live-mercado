@@ -2,7 +2,8 @@
    COMPROVANTE NÃO-FISCAL (BOBINA 80MM)
    Visível apenas durante o disparo de window.print()
    ============================================================================ */
-import { formatarMoeda } from '../utils/balancaParser.js';
+
+import { formatarMoeda } from '../../utils/balancaParser.js';
 
 export function CupomNaoFiscal({ empresa, venda }) {
   if (!venda) return null;

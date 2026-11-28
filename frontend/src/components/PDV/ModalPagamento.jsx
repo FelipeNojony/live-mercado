@@ -3,8 +3,8 @@
    Camada funcional em Liquid Glass (.sheet-box.glass)
    ============================================================================ */
 import { useState, useEffect } from 'react';
-import { supabase } from '../services/supabaseClient.js';
-import { formatarMoeda } from '../utils/balancaParser.js';
+import { supabase } from '../../services/supabaseClient.js';
+import { formatarMoeda } from '../../utils/balancaParser.js';
 
 export function ModalPagamento({ empresaId, aberto, subtotal, aoFechar, aoConfirmarVenda }) {
   const [desconto, setDesconto] = useState(0);

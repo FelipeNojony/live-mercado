@@ -3,14 +3,14 @@
    Gerencia navegação entre módulos, tema claro/escuro e contexto da empresa
    ============================================================================ */
 import { useState, useEffect } from 'react';
-import { supabase } from '../src/components/services/supabaseClient.js';
+import { supabase } from './services/supabaseClient.js';
 import { TelaPDV } from './components/PDV/TelaPDV.jsx';
 import { TelaEstoque } from './components/Estoque/TelaEstoque.jsx';
+import { TelaCaixa } from './components/Caixa/TelaCaixa.jsx';
 import './App.css';
 
 const EMPRESA_PILOTO_ID = '11111111-1111-1111-1111-111111111111';
 const USUARIO_PILOTO_ID = '22222222-2222-2222-2222-222222222222';
-const CAIXA_PILOTO_ID = '33333333-3333-3333-3333-333333333333';
 
 export default function App() {
   const [abaAtiva, setAbaAtiva] = useState('pdv');
@@ -29,12 +29,19 @@ export default function App() {
       const [resEmp, resUsr, resCxa] = await Promise.all([
         supabase.from('empresas').select('*').eq('id', EMPRESA_PILOTO_ID).single(),
         supabase.from('usuarios').select('*').eq('id', USUARIO_PILOTO_ID).single(),
-        supabase.from('caixas').select('*').eq('id', CAIXA_PILOTO_ID).single()
+        supabase
+          .from('caixas')
+          .select('*')
+          .eq('empresa_id', EMPRESA_PILOTO_ID)
+          .eq('status', 'aberto')
+          .order('aberto_em', { ascending: false })
+          .limit(1)
+          .maybeSingle()
       ]);
 
       if (resEmp.data) setEmpresa(resEmp.data);
       if (resUsr.data) setUsuario(resUsr.data);
-      if (resCxa.data) setCaixaAtivo(resCxa.data);
+      setCaixaAtivo(resCxa.data || null);
       setCarregando(false);
     }
 
@@ -117,8 +124,11 @@ export default function App() {
           <div>
             <div style={{ fontWeight: 500 }}>{usuario?.nome || 'Operador'}</div>
             <div className="status-pill" style={{ fontSize: '11px', color: 'var(--text-2)' }}>
-              <span className="dot" style={{ background: 'var(--green)' }}></span>
-              <span>Caixa aberto</span>
+              <span
+                className="dot"
+                style={{ background: caixaAtivo ? 'var(--green)' : 'var(--orange)' }}
+              ></span>
+              <span>{caixaAtivo ? 'Caixa aberto' : 'Caixa fechado'}</span>
             </div>
           </div>
 
@@ -159,19 +169,40 @@ export default function App() {
         </header>
 
         <main className="app-conteudo">
-          {abaAtiva === 'pdv' && empresa && usuario && caixaAtivo && (
-            <TelaPDV empresa={empresa} usuario={usuario} caixaAtivo={caixaAtivo} />
+          {abaAtiva === 'pdv' && empresa && usuario && (
+            caixaAtivo ? (
+              <TelaPDV empresa={empresa} usuario={usuario} caixaAtivo={caixaAtivo} />
+            ) : (
+              <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="status-pill">
+                  <span className="dot" style={{ background: 'var(--orange)' }}></span>
+                  <span>O caixa está fechado. Abra um turno no Controle de Caixa para registrar vendas.</span>
+                </div>
+                <button type="button" className="btn pri" onClick={() => setAbaAtiva('caixa')}>
+                  Ir para Controle de caixa
+                </button>
+              </div>
+            )
+          )}
+
+          {abaAtiva === 'caixa' && empresa && usuario && (
+            <TelaCaixa
+              empresa={empresa}
+              usuario={usuario}
+              caixaAtivo={caixaAtivo}
+              aoAtualizarCaixa={(novoCaixa) => setCaixaAtivo(novoCaixa)}
+            />
           )}
 
           {abaAtiva === 'produtos' && empresa && usuario && (
             <TelaEstoque empresa={empresa} usuario={usuario} />
           )}
 
-          {(abaAtiva === 'caixa' || abaAtiva === 'fiado') && (
+          {abaAtiva === 'fiado' && (
             <div className="card">
               <div className="status-pill">
                 <span className="dot" style={{ background: 'var(--blue)' }}></span>
-                <span>Módulo em construção — próximo passo após validar o estoque.</span>
+                <span>Módulo em construção — último bloco operacional do MVP.</span>
               </div>
             </div>
           )}
