@@ -7,6 +7,7 @@ import { supabase } from './services/supabaseClient.js';
 import { TelaPDV } from './components/PDV/TelaPDV.jsx';
 import { TelaEstoque } from './components/Estoque/TelaEstoque.jsx';
 import { TelaCaixa } from './components/Caixa/TelaCaixa.jsx';
+import { TelaClientes } from './components/Clientes/TelaClientes.jsx';
 import './App.css';
 
 const EMPRESA_PILOTO_ID = '11111111-1111-1111-1111-111111111111';
@@ -198,13 +199,12 @@ export default function App() {
             <TelaEstoque empresa={empresa} usuario={usuario} />
           )}
 
-          {abaAtiva === 'fiado' && (
-            <div className="card">
-              <div className="status-pill">
-                <span className="dot" style={{ background: 'var(--blue)' }}></span>
-                <span>Módulo em construção — último bloco operacional do MVP.</span>
-              </div>
-            </div>
+          {abaAtiva === 'fiado' && empresa && usuario && (
+            <TelaClientes
+              empresa={empresa}
+              usuario={usuario}
+              caixaAtivo={caixaAtivo}
+            />
           )}
         </main>
       </div>

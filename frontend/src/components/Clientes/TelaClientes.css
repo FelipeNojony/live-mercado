@@ -1,0 +1,36 @@
+/* ============================================================================
+   ESTILOS DO MÓDULO DE CLIENTES E CADERNETA (FIADO)
+   Segue as métricas de KPI, chips e tabela Finder do DESIGN.md
+   ============================================================================ */
+.clientes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clientes-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.clientes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clientes-filtros-esq {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.clientes-tabela-wrapper {
+  overflow-x: auto;
+  border: .5px solid var(--sep);
+  border-radius: var(--r-sm);
+}
