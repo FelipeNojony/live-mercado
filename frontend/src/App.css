@@ -1,0 +1,154 @@
+/* ============================================================================
+   LAYOUT BASE DO APLICATIVO (Seção 6 do Design System Live Tech)
+   ============================================================================ */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  padding: 8px;
+  gap: 8px;
+  background: var(--bg-2);
+}
+
+.app-sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  border-radius: var(--r-lg);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100vh - 16px);
+  position: sticky;
+  top: 8px;
+}
+
+.sidebar-marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 14px 6px;
+  border-bottom: .5px solid var(--sep);
+  margin-bottom: 12px;
+}
+
+.marca-quadrado {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.marca-nome {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.marca-sub {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.sidebar-secao {
+  margin-bottom: 14px;
+}
+
+.sidebar-secao-titulo {
+  padding: 0 8px 6px 8px;
+}
+
+.sidebar-item {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  margin-bottom: 2px;
+}
+
+.sidebar-item:hover {
+  background: var(--fill-2);
+}
+
+.sidebar-item.ativo {
+  background: var(--fill);
+  font-weight: 500;
+}
+
+.sidebar-item-esq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-icone {
+  width: 16px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sidebar-contador {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-rodape {
+  border-top: .5px solid var(--sep);
+  padding: 10px 6px 2px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px 12px 8px;
+  gap: 12px;
+}
+
+.header-titulo {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.header-subtitulo {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.header-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-conteudo {
+  flex: 1;
+  padding: 0 16px 32px 8px;
+}

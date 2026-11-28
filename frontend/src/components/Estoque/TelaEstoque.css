@@ -1,0 +1,83 @@
+/* ============================================================================
+   ESTILOS DO MÓDULO DE PRODUTOS E ESTOQUE
+   Segue rigorosamente as métricas de KPI, chips e tabela Finder do DESIGN.md
+   ============================================================================ */
+.estoque-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Grade de 4 KPIs sólidos */
+.estoque-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.kpi-valor {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 4px 0 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* Barra de filtros e ações */
+.estoque-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.estoque-filtros-esq {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Chips de filtro (altura 24px, cápsula) */
+.chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--fill-h);
+}
+
+.chip.ativo {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+}
+
+.estoque-acoes-dir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.estoque-tabela-wrapper {
+  overflow-x: auto;
+  border: .5px solid var(--sep);
+  border-radius: var(--r-sm);
+}

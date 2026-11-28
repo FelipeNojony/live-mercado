@@ -1,0 +1,452 @@
+/* ============================================================================
+   DESIGN SYSTEM LIVE TECH · v2.0 (macOS / Liquid Glass)
+   Fonte única da verdade para tokens, superfícies, controles e impressão 80mm
+   ============================================================================ */
+:root {
+  /* Marca */
+  --accent: #3157F0;
+  --accent-text: color-mix(in srgb, var(--accent) 90%, #000);
+  --accent-fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  --on-accent: #FFFFFF;
+
+  /* Cores de sistema (status) — fixas, independentes da accent */
+  --red: #FF3B30;
+  --orange: #FF9500;
+  --yellow: #FFCC00;
+  --green: #34C759;
+  --teal: #30B0C7;
+  --blue: #007AFF;
+  --purple: #AF52DE;
+  --gray: #8E8E93;
+  --gray-2: #636366;
+
+  /* Superfícies (Tema Claro Padrão) */
+  --bg: #FFFFFF;
+  --bg-2: #F5F5F7;
+  --bg-3: #EBEBF0;
+  --fill: rgba(120, 120, 128, .12);
+  --fill-2: rgba(120, 120, 128, .07);
+  --fill-h: rgba(120, 120, 128, .18);
+  --sep: rgba(0, 0, 0, .08);
+  --sep-2: rgba(0, 0, 0, .12);
+
+  /* Texto */
+  --text: #1D1D1F;
+  --text-2: #6E6E73;
+  --text-3: #8E8E93;
+
+  /* Vidro (Liquid Glass) */
+  --glass-bg: rgba(250, 250, 252, .68);
+  --glass-clear: rgba(255, 255, 255, .22);
+  --glass-edge: rgba(255, 255, 255, .95);
+  --glass-line: rgba(0, 0, 0, .09);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+  --seg-on: #FFFFFF;
+
+  /* Raios */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* Tipografia */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Movimento */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Tema Escuro (Ativado via classe .dark ou atributo data-theme="dark") */
+.dark, [data-theme="dark"] {
+  --accent-text: color-mix(in srgb, var(--accent) 55%, #fff);
+  --accent-fill: color-mix(in srgb, var(--accent) 26%, transparent);
+  --red: #FF453A;
+  --orange: #FF9F0A;
+  --yellow: #FFD60A;
+  --green: #30D158;
+  --teal: #40C8E0;
+  --blue: #0A84FF;
+  --purple: #BF5AF2;
+  --gray: #98989D;
+  --gray-2: #AEAEB2;
+  --bg: #1C1C1E;
+  --bg-2: #2C2C2E;
+  --bg-3: #3A3A3C;
+  --fill: rgba(120, 120, 128, .24);
+  --fill-2: rgba(120, 120, 128, .14);
+  --fill-h: rgba(120, 120, 128, .32);
+  --sep: rgba(255, 255, 255, .08);
+  --sep-2: rgba(255, 255, 255, .13);
+  --text: #F5F5F7;
+  --text-2: #A1A1A6;
+  --text-3: #8D8D93;
+  --glass-bg: rgba(44, 44, 46, .56);
+  --glass-clear: rgba(40, 40, 44, .22);
+  --glass-edge: rgba(255, 255, 255, .17);
+  --glass-line: rgba(255, 255, 255, .08);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .3);
+  --seg-on: #636366;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* ============================================================================
+   CAMADA FUNCIONAL: LIQUID GLASS
+   Usar APENAS em sidebar, cápsulas da toolbar, modais/sheets e toasts
+   ============================================================================ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: .5px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-edge),
+              inset 0 0 0 .5px color-mix(in srgb, var(--glass-edge) 35%, transparent),
+              var(--glass-shadow);
+}
+
+.glass.tint {
+  background: color-mix(in srgb, var(--accent) 88%, transparent);
+  color: var(--on-accent);
+  border: 0;
+}
+
+.reduce .glass {
+  background: var(--bg-2);
+  backdrop-filter: none;
+  border: .5px solid var(--sep-2);
+}
+
+/* Cápsulas de vidro da barra superior */
+.gcap {
+  height: 36px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.gi {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color .13s ease, transform .2s var(--spring);
+}
+
+.gi:hover {
+  background: var(--fill-2);
+}
+
+.gi.ativo {
+  background: var(--fill);
+}
+
+.gi:active {
+  transform: scale(.93);
+}
+
+/* ============================================================================
+   CONTROLES PADRÃO (Altura 28px — Densidade Desktop)
+   ============================================================================ */
+.btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color .13s ease, transform .2s var(--spring);
+}
+
+.btn:hover {
+  background: var(--fill-h);
+}
+
+.btn:active {
+  transform: scale(.95);
+}
+
+.btn.pri {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.ter {
+  background: transparent;
+  color: var(--accent-text);
+  padding: 0 6px;
+}
+
+.btn.lg {
+  height: 32px;
+  padding: 0 14px;
+}
+
+.btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.field {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: .5px solid var(--sep-2);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ============================================================================
+   TIPOGRAFIA, NÚMEROS TABULARES E STATUS (PONTO + TEXTO)
+   ============================================================================ */
+.cap {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-2);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   CAMADA DE CONTEÚDO: CARDS SÓLIDOS E TABELAS ESTILO FINDER
+   ============================================================================ */
+.card {
+  background: var(--bg);
+  border: .5px solid var(--sep-2);
+  border-radius: var(--r-md);
+  padding: 14px;
+}
+
+.tabela-finder {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabela-finder th {
+  height: 28px;
+  padding: 0 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  border-bottom: .5px solid var(--sep);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tabela-finder td {
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: .5px solid var(--sep);
+}
+
+.tabela-finder tbody tr:nth-child(even) {
+  background: var(--fill-2);
+}
+
+.tabela-finder tbody tr:hover {
+  background: var(--fill-h);
+}
+
+.tabela-finder .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   MODAIS / SHEETS FLUTUANTES
+   ============================================================================ */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .2);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 72px;
+  z-index: 50;
+}
+
+.sheet-box {
+  width: 95%;
+  max-width: 560px;
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  animation: sheetEntrada .26s var(--ease-out);
+}
+
+@keyframes sheetEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: .5px solid var(--sep);
+}
+
+.sheet-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================================
+   TOAST FLUTUANTE
+   ============================================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 100;
+  animation: sheetEntrada .24s var(--spring);
+}
+
+/* ============================================================================
+   ACESSIBILIDADE (PREFERS-REDUCED-MOTION)
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   IMPRESSÃO TÉRMICA (BOBINA 80MM NÃO-FISCAL)
+   ============================================================================ */
+.area-impressao-cupom {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .area-impressao-cupom,
+  .area-impressao-cupom * {
+    visibility: visible;
+  }
+  .area-impressao-cupom {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm;
+    padding: 4mm;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    color: #000;
+    background: #fff;
+  }
+}

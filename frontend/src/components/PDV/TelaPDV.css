@@ -1,0 +1,71 @@
+/* ============================================================================
+   ESTILOS DO MÓDULO PDV
+   Camada de conteúdo sólida seguindo as regras de densidade do DESIGN.md
+   ============================================================================ */
+.pdv-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 12px;
+  height: calc(100vh - 88px);
+}
+
+.pdv-painel-lista {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pdv-barra-leitor {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pdv-input-leitor {
+  flex: 1;
+  height: 32px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.pdv-tabela-scroll {
+  flex: 1;
+  overflow-y: auto;
+  border: .5px solid var(--sep);
+  border-radius: var(--r-sm);
+}
+
+.pdv-painel-lateral {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pdv-kpi-total {
+  background: var(--bg-2);
+  border: .5px solid var(--sep-2);
+  border-radius: var(--r-md);
+  padding: 14px;
+}
+
+.pdv-valor-total {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdv-acoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdv-atalho-linha {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
