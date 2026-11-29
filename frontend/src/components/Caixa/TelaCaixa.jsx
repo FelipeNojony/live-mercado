@@ -1,9 +1,10 @@
 /* ============================================================================
    TELA DE CONTROLE DE CAIXA (TURNO ATUAL, SANGRIA/SUPRIMENTO E HISTÓRICO)
    ============================================================================ */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabaseClient.js';
 import { formatarMoeda } from '../../utils/balancaParser.js';
+import { temPermissao } from '../../utils/permissoes.js';
 import { ModalAbrirCaixa } from './ModalAbrirCaixa.jsx';
 import { ModalMovimentoCaixa } from './ModalMovimentoCaixa.jsx';
 import { ModalFecharCaixa } from './ModalFecharCaixa.jsx';
@@ -22,19 +23,10 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
   const [modalFecharAberto, setModalFecharAberto] = useState(false);
   const [toastTexto, setToastTexto] = useState(null);
 
-  useEffect(() => {
-    carregarDadosCaixa();
-  }, [empresa.id, caixaAtivo?.id]);
+  const podeSangria = temPermissao(usuario, 'acao_sangria_caixa');
+  const podeFecharCaixa = temPermissao(usuario, 'acao_fechar_caixa');
 
-  function exibirToast(msg) {
-    setToastTexto(msg);
-    setTimeout(() => setToastTexto(null), 3500);
-  }
-
-  async function carregarDadosCaixa() {
-    setCarregando(true);
-
-    // 1. Busca histórico dos últimos 15 turnos fechados
+  const buscarDadosCaixa = useCallback(async () => {
     const { data: hist } = await supabase
       .from('caixas')
       .select('*')
@@ -45,7 +37,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
 
     if (hist) setHistoricoTurnos(hist);
 
-    // 2. Se houver caixa aberto, carrega vendas, sangrias/suprimentos e recebimentos de fiado
     if (caixaAtivo) {
       const [resVendas, resMovs, resFiado] = await Promise.all([
         supabase
@@ -75,9 +66,17 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
     }
 
     setCarregando(false);
+  }, [empresa.id, caixaAtivo]);
+
+  useEffect(() => {
+    buscarDadosCaixa();
+  }, [buscarDadosCaixa]);
+
+  function exibirToast(msg) {
+    setToastTexto(msg);
+    setTimeout(() => setToastTexto(null), 3500);
   }
 
-  // Totais por forma de pagamento no turno atual
   const totaisPagamento = {
     dinheiroLiquido: 0,
     pix: 0,
@@ -91,7 +90,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
     (venda.venda_pagamentos || []).forEach((pag) => {
       const val = Number(pag.valor || 0);
       if (pag.forma_pagamento === 'dinheiro') {
-        // Desconta o troco devolvido para apurar o dinheiro real que ficou na gaveta
         totaisPagamento.dinheiroLiquido += Math.max(0, val - trocoVenda);
       } else if (totaisPagamento[pag.forma_pagamento] !== undefined) {
         totaisPagamento[pag.forma_pagamento] += val;
@@ -99,7 +97,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
     });
   });
 
-  // Soma recebimentos de fiado pagos no balcão durante este turno
   let fiadoRecebidoDinheiro = 0;
   recebimentosFiado.forEach((rec) => {
     if (rec.forma_pagamento === 'dinheiro') {
@@ -117,7 +114,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
 
   const faturamentoBrutoTurno = vendasTurno.reduce((acc, v) => acc + Number(v.total), 0);
 
-  // Saldo esperado em espécie (gaveta) = Abertura + Vendas Dinheiro + Receb. Fiado Dinheiro + Suprimentos - Sangrias
   const saldoEsperadoGaveta =
     Number(caixaAtivo?.valor_abertura || 0) +
     totaisPagamento.dinheiroLiquido +
@@ -137,7 +133,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
 
   return (
     <div className="caixa-container">
-      {/* Banner quando o caixa está fechado */}
       {!caixaAtivo && !carregando && (
         <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div className="status-pill">
@@ -150,7 +145,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
         </div>
       )}
 
-      {/* Painel do Turno Ativo */}
       {caixaAtivo && (
         <>
           <div className="card caixa-toolbar">
@@ -163,31 +157,37 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
             </div>
 
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setTipoMovModal('suprimento');
-                  setModalMovAberto(true);
-                }}
-              >
-                + Suprimento
-              </button>
+              {podeSangria && (
+                <>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setTipoMovModal('suprimento');
+                      setModalMovAberto(true);
+                    }}
+                  >
+                    + Suprimento
+                  </button>
 
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setTipoMovModal('sangria');
-                  setModalMovAberto(true);
-                }}
-              >
-                - Sangria
-              </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setTipoMovModal('sangria');
+                      setModalMovAberto(true);
+                    }}
+                  >
+                    - Sangria
+                  </button>
+                </>
+              )}
 
-              <button type="button" className="btn pri" onClick={() => setModalFecharAberto(true)}>
-                Fechar caixa
-              </button>
+              {podeFecharCaixa && (
+                <button type="button" className="btn pri" onClick={() => setModalFecharAberto(true)}>
+                  Fechar caixa
+                </button>
+              )}
             </div>
           </div>
 
@@ -220,7 +220,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
           </section>
 
           <section className="caixa-grade-dupla">
-            {/* Resumo por Meio de Pagamento */}
             <div className="card">
               <div className="cap">Entradas por pagamento</div>
               <div className="caixa-resumo-lista">
@@ -247,7 +246,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
               </div>
             </div>
 
-            {/* Sangrias e Suprimentos do Turno */}
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div className="cap">Sangrias e suprimentos do turno</div>
               <div style={{ overflowX: 'auto', border: '.5px solid var(--sep)', borderRadius: 'var(--r-sm)' }}>
@@ -295,7 +293,6 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
         </>
       )}
 
-      {/* Histórico de Turnos Fechados */}
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div className="cap">Histórico de turnos fechados</div>
         <div style={{ overflowX: 'auto', border: '.5px solid var(--sep)', borderRadius: 'var(--r-sm)' }}>
@@ -347,51 +344,50 @@ export function TelaCaixa({ empresa, usuario, caixaAtivo, aoAtualizarCaixa }) {
         </div>
       </section>
 
-      {/* Modais (Sheets em Liquid Glass) */}
-      <ModalAbrirCaixa
-        empresaId={empresa.id}
-        usuarioId={usuario.id}
-        aberto={modalAbrirAberto}
-        aoFechar={() => setModalAbrirAberto(false)}
-        aoAbrirCaixa={(novoCaixa) => {
-          aoAtualizarCaixa(novoCaixa);
-          exibirToast('Turno de caixa aberto');
-        }}
-      />
+      {modalAbrirAberto && (
+        <ModalAbrirCaixa
+          empresaId={empresa.id}
+          usuarioId={usuario.id}
+          aberto={modalAbrirAberto}
+          aoFechar={() => setModalAbrirAberto(false)}
+          aoAbrirCaixa={(novoCaixa) => {
+            aoAtualizarCaixa(novoCaixa);
+            exibirToast('Turno de caixa aberto');
+          }}
+        />
+      )}
 
-      {caixaAtivo && (
-        <>
-          <ModalMovimentoCaixa
-            empresaId={empresa.id}
-            caixaId={caixaAtivo.id}
-            usuarioId={usuario.id}
-            tipoInicial={tipoMovModal}
-            aberto={modalMovAberto}
-            aoFechar={() => setModalMovAberto(false)}
-            aoConcluir={(msg) => {
-              carregarDadosCaixa();
-              exibirToast(msg);
-            }}
-          />
+      {caixaAtivo && modalMovAberto && podeSangria && (
+        <ModalMovimentoCaixa
+          empresaId={empresa.id}
+          caixaId={caixaAtivo.id}
+          usuarioId={usuario.id}
+          tipoInicial={tipoMovModal}
+          aoFechar={() => setModalMovAberto(false)}
+          aoConcluir={(msg) => {
+            buscarDadosCaixa();
+            exibirToast(msg);
+          }}
+        />
+      )}
 
-          <ModalFecharCaixa
-            caixaAtivo={caixaAtivo}
-            usuarioId={usuario.id}
-            saldoEsperadoGaveta={saldoEsperadoGaveta}
-            aberto={modalFecharAberto}
-            aoFechar={() => setModalFecharAberto(false)}
-            aoFecharCaixa={(diferenca) => {
-              aoAtualizarCaixa(null);
-              const textoDiff =
-                diferenca === 0
-                  ? 'Caixa fechado · Bateu exato!'
-                  : diferenca > 0
-                  ? `Caixa fechado · Sobra de ${formatarMoeda(diferenca)}`
-                  : `Caixa fechado · Quebra de ${formatarMoeda(Math.abs(diferenca))}`;
-              exibirToast(textoDiff);
-            }}
-          />
-        </>
+      {caixaAtivo && modalFecharAberto && podeFecharCaixa && (
+        <ModalFecharCaixa
+          caixaAtivo={caixaAtivo}
+          usuarioId={usuario.id}
+          saldoEsperadoGaveta={saldoEsperadoGaveta}
+          aoFechar={() => setModalFecharAberto(false)}
+          aoFecharCaixa={(diferenca) => {
+            aoAtualizarCaixa(null);
+            const textoDiff =
+              diferenca === 0
+                ? 'Caixa fechado · Bateu exato!'
+                : diferenca > 0
+                ? `Caixa fechado · Sobra de ${formatarMoeda(diferenca)}`
+                : `Caixa fechado · Quebra de ${formatarMoeda(Math.abs(diferenca))}`;
+            exibirToast(textoDiff);
+          }}
+        />
       )}
 
       {toastTexto && (

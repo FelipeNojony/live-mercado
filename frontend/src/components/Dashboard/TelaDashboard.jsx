@@ -8,7 +8,7 @@ import { formatarMoeda } from '../../utils/balancaParser.js';
 import './TelaDashboard.css';
 
 export function TelaDashboard({ empresa, aoNavegar }) {
-  const [periodo, setPeriodo] = useState('hoje'); // 'hoje' | 'ontem' | '7dias' | 'mes'
+  const [periodo, setPeriodo] = useState('hoje');
   const [carregando, setCarregando] = useState(true);
 
   const [vendasPeriodo, setVendasPeriodo] = useState([]);
@@ -18,17 +18,16 @@ export function TelaDashboard({ empresa, aoNavegar }) {
   const [mapaUsuarios, setMapaUsuarios] = useState({});
   const [alertas, setAlertas] = useState({
     estoqueBaixo: 0,
-    vencendo30Dias: 0,
+    vencendoNoPrazo: 0,
     clientesNoLimite: 0
   });
 
+  const diasAlertaValidade = Number(empresa.dias_alerta_validade || 30);
+
   useEffect(() => {
     carregarDashboard();
-  }, [empresa.id, periodo]);
+  }, [empresa.id, periodo, diasAlertaValidade]);
 
-  /**
-   * Calcula a janela inicial e final em ISO conforme o botão de período ativo
-   */
   function obterIntervaloDatas(filtro) {
     const agora = new Date();
     const inicio = new Date(agora);
@@ -62,8 +61,8 @@ export function TelaDashboard({ empresa, aoNavegar }) {
     const { inicioISO, fimISO } = obterIntervaloDatas(periodo);
 
     const hoje = new Date();
-    const limite30Dias = new Date();
-    limite30Dias.setDate(hoje.getDate() + 30);
+    const limiteDias = new Date();
+    limiteDias.setDate(hoje.getDate() + diasAlertaValidade);
 
     const [
       resVendas,
@@ -116,7 +115,7 @@ export function TelaDashboard({ empresa, aoNavegar }) {
         .select('produto_id')
         .eq('empresa_id', empresa.id)
         .gt('quantidade_atual', 0)
-        .lte('data_validade', limite30Dias.toISOString().split('T')[0]),
+        .lte('data_validade', limiteDias.toISOString().split('T')[0]),
       supabase
         .from('clientes')
         .select('id, saldo_devedor, limite_credito')
@@ -129,14 +128,12 @@ export function TelaDashboard({ empresa, aoNavegar }) {
     if (resPerdas.data) setPerdasEstoque(resPerdas.data);
     if (resTurnos.data) setTurnosFechados(resTurnos.data);
 
-    // Mapeia ID -> Nome dos funcionários para exibir na auditoria de caixa
     const dictUsuarios = {};
     (resUsuarios.data || []).forEach((u) => {
       dictUsuarios[u.id] = u.nome;
     });
     setMapaUsuarios(dictUsuarios);
 
-    // Calcula contadores de alerta da retaguarda
     const qtdBaixo = (resProdutos.data || []).filter(
       (p) => Number(p.estoque_atual) <= Number(p.estoque_minimo)
     ).length;
@@ -150,16 +147,13 @@ export function TelaDashboard({ empresa, aoNavegar }) {
 
     setAlertas({
       estoqueBaixo: qtdBaixo,
-      vencendo30Dias: idsVencendo.size,
+      vencendoNoPrazo: idsVencendo.size,
       clientesNoLimite: qtdLimite
     });
 
     setCarregando(false);
   }
 
-  /* ==========================================================================
-     CÁLCULOS FINANCEIROS E OPERACIONAIS DO PERÍODO
-     ========================================================================== */
   const faturamentoBruto = vendasPeriodo.reduce(
     (acc, v) => acc + Number(v.total || 0),
     0
@@ -207,7 +201,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
 
   const totalSaidas = totalSangrias + totalPerdas;
 
-  // Distribuição líquida por meio de pagamento
   const porForma = {
     pix: 0,
     dinheiro: 0,
@@ -238,7 +231,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
     { chave: 'fiado', rotulo: 'Fiado (caderneta)', valor: porForma.fiado, cor: 'var(--orange)' }
   ];
 
-  // Ranking Top 5 produtos mais vendidos
   const top5Produtos = Object.values(mapaTopProdutos)
     .sort((a, b) => b.faturamento - a.faturamento)
     .slice(0, 5);
@@ -255,7 +247,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
 
   return (
     <div className="dash-container">
-      {/* Barra de Filtro de Período */}
       <div className="card dash-toolbar">
         <div className="dash-periodos">
           <span className="cap" style={{ marginRight: '4px' }}>Período:</span>
@@ -281,7 +272,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
         </button>
       </div>
 
-      {/* 4 KPIs Principais */}
       <section className="dash-kpis">
         <div className="card">
           <div className="cap">Faturamento bruto</div>
@@ -318,7 +308,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
         </div>
       </section>
 
-      {/* Meio: Entradas por Pagamento + Radar de Alertas */}
       <section className="dash-grade-meio">
         <div className="card">
           <div className="cap">Entradas por forma de pagamento</div>
@@ -369,11 +358,13 @@ export function TelaDashboard({ empresa, aoNavegar }) {
               <span className="status-pill">
                 <span
                   className="dot"
-                  style={{ background: alertas.vencendo30Dias > 0 ? 'var(--red)' : 'var(--green)' }}
+                  style={{ background: alertas.vencendoNoPrazo > 0 ? 'var(--red)' : 'var(--green)' }}
                 ></span>
                 <span>
-                  <strong>{alertas.vencendo30Dias}</strong>{' '}
-                  {alertas.vencendo30Dias === 1 ? 'item vence em 30 dias' : 'itens vencem em 30 dias'}
+                  <strong>{alertas.vencendoNoPrazo}</strong>{' '}
+                  {alertas.vencendoNoPrazo === 1
+                    ? `item vence em ${diasAlertaValidade} dias`
+                    : `itens vencem em ${diasAlertaValidade} dias`}
                 </span>
               </span>
               <button type="button" className="btn ter" onClick={() => aoNavegar('produtos')}>
@@ -400,7 +391,6 @@ export function TelaDashboard({ empresa, aoNavegar }) {
         </div>
       </section>
 
-      {/* Inferior: Auditoria de Caixa dos Funcionários + Curva A (Top 5 Produtos) */}
       <section className="dash-grade-inferior">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

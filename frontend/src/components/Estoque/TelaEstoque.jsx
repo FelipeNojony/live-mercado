@@ -1,9 +1,10 @@
 /* ============================================================================
    TELA DE RETAGUARDA: PRODUTOS, ESTOQUE, VALIDADE E IMPORTAÇÃO DE XML
    ============================================================================ */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabaseClient.js';
 import { formatarMoeda } from '../../utils/balancaParser.js';
+import { temPermissao } from '../../utils/permissoes.js';
 import { ModalProduto } from './ModalProduto.jsx';
 import { ModalMovimentacao } from './ModalMovimentacao.jsx';
 import { ModalImportarXML } from './ModalImportarXML.jsx';
@@ -13,7 +14,7 @@ export function TelaEstoque({ empresa, usuario }) {
   const [produtos, setProdutos] = useState([]);
   const [lotesProximos, setLotesProximos] = useState([]);
   const [busca, setBusca] = useState('');
-  const [filtroStatus, setFiltroStatus] = useState('todos'); // 'todos' | 'baixo' | 'vencendo'
+  const [filtroStatus, setFiltroStatus] = useState('todos');
   const [carregando, setCarregando] = useState(true);
 
   const [modalProdutoAberto, setModalProdutoAberto] = useState(false);
@@ -23,22 +24,13 @@ export function TelaEstoque({ empresa, usuario }) {
   const [modalXmlAberto, setModalXmlAberto] = useState(false);
   const [toastTexto, setToastTexto] = useState(null);
 
-  useEffect(() => {
-    carregarDadosEstoque();
-  }, [empresa.id]);
+  const podeEditarEstoque = temPermissao(usuario, 'acao_editar_estoque');
+  const diasAlertaValidade = Number(empresa.dias_alerta_validade || 30);
 
-  function exibirToast(msg) {
-    setToastTexto(msg);
-    setTimeout(() => setToastTexto(null), 3000);
-  }
-
-  async function carregarDadosEstoque() {
-    setCarregando(true);
-
-    // Data limite de 30 dias para alerta de validade
+  const buscarDadosBanco = useCallback(async () => {
     const hoje = new Date();
-    const limite30Dias = new Date();
-    limite30Dias.setDate(hoje.getDate() + 30);
+    const limiteDias = new Date();
+    limiteDias.setDate(hoje.getDate() + diasAlertaValidade);
 
     const [resProd, resLotes] = await Promise.all([
       supabase
@@ -52,16 +44,30 @@ export function TelaEstoque({ empresa, usuario }) {
         .select('id, produto_id, data_validade, quantidade_atual')
         .eq('empresa_id', empresa.id)
         .gt('quantidade_atual', 0)
-        .lte('data_validade', limite30Dias.toISOString().split('T')[0])
+        .lte('data_validade', limiteDias.toISOString().split('T')[0])
         .order('data_validade')
     ]);
 
     if (resProd.data) setProdutos(resProd.data);
     if (resLotes.data) setLotesProximos(resLotes.data);
     setCarregando(false);
+  }, [empresa.id, diasAlertaValidade]);
+
+  useEffect(() => {
+    buscarDadosBanco();
+  }, [buscarDadosBanco]);
+
+  function exibirToast(msg) {
+    setToastTexto(msg);
+    setTimeout(() => setToastTexto(null), 3000);
   }
 
-  // Cálculos dos KPIs
+  function recarregarAposAcao(msg) {
+    setCarregando(true);
+    buscarDadosBanco();
+    exibirToast(msg);
+  }
+
   const valorTotalCusto = produtos.reduce(
     (acc, p) => acc + Math.max(0, Number(p.estoque_atual)) * Number(p.preco_custo),
     0
@@ -73,7 +79,6 @@ export function TelaEstoque({ empresa, usuario }) {
 
   const idsProdutosVencendo = new Set(lotesProximos.map((l) => l.produto_id));
 
-  // Filtragem da tabela
   const produtosFiltrados = produtos.filter((p) => {
     const bateBusca =
       !busca.trim() ||
@@ -90,15 +95,9 @@ export function TelaEstoque({ empresa, usuario }) {
     const atual = Number(prod.estoque_atual);
     const minimo = Number(prod.estoque_minimo);
 
-    if (atual <= 0) {
-      return { cor: 'var(--red)', texto: 'Sem estoque' };
-    }
-    if (atual <= minimo) {
-      return { cor: 'var(--orange)', texto: 'Estoque baixo' };
-    }
-    if (idsProdutosVencendo.has(prod.id)) {
-      return { cor: 'var(--orange)', texto: 'Vence em breve' };
-    }
+    if (atual <= 0) return { cor: 'var(--red)', texto: 'Sem estoque' };
+    if (atual <= minimo) return { cor: 'var(--orange)', texto: 'Estoque baixo' };
+    if (idsProdutosVencendo.has(prod.id)) return { cor: 'var(--orange)', texto: 'Vence em breve' };
     return { cor: 'var(--green)', texto: 'Normal' };
   }
 
@@ -111,7 +110,6 @@ export function TelaEstoque({ empresa, usuario }) {
 
   return (
     <div className="estoque-container">
-      {/* 4 KPIs Sólidos */}
       <section className="estoque-kpis">
         <div className="card">
           <div className="cap">Produtos ativos</div>
@@ -138,11 +136,10 @@ export function TelaEstoque({ empresa, usuario }) {
           <div className="kpi-valor" style={{ color: idsProdutosVencendo.size > 0 ? 'var(--orange)' : 'inherit' }}>
             {idsProdutosVencendo.size}
           </div>
-          <div className="kpi-sub">Vencem nos próximos 30 dias</div>
+          <div className="kpi-sub">Vencem nos próximos {diasAlertaValidade} dias</div>
         </div>
       </section>
 
-      {/* Painel Principal com Filtros e Tabela Estilo Finder */}
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div className="estoque-toolbar">
           <div className="estoque-filtros-esq">
@@ -182,23 +179,24 @@ export function TelaEstoque({ empresa, usuario }) {
             </button>
           </div>
 
-          <div className="estoque-acoes-dir">
-            <button type="button" className="btn" onClick={() => setModalXmlAberto(true)}>
-              Importar XML NF-e
-            </button>
+          {podeEditarEstoque && (
+            <div className="estoque-acoes-dir">
+              <button type="button" className="btn" onClick={() => setModalXmlAberto(true)}>
+                Importar XML NF-e
+              </button>
 
-            {/* Único botão primário da área */}
-            <button
-              type="button"
-              className="btn pri"
-              onClick={() => {
-                setProdutoEmEdicao(null);
-                setModalProdutoAberto(true);
-              }}
-            >
-              + Novo produto
-            </button>
-          </div>
+              <button
+                type="button"
+                className="btn pri"
+                onClick={() => {
+                  setProdutoEmEdicao(null);
+                  setModalProdutoAberto(true);
+                }}
+              >
+                + Novo produto
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="estoque-tabela-wrapper">
@@ -212,19 +210,19 @@ export function TelaEstoque({ empresa, usuario }) {
                 <th className="col-num">Venda</th>
                 <th className="col-num">Saldo</th>
                 <th>Próx. validade</th>
-                <th style={{ textAlign: 'right' }}>Ações</th>
+                {podeEditarEstoque && <th style={{ textAlign: 'right' }}>Ações</th>}
               </tr>
             </thead>
             <tbody>
               {carregando ? (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-2)' }}>
+                  <td colSpan={podeEditarEstoque ? 8 : 7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-2)' }}>
                     Carregando catálogo...
                   </td>
                 </tr>
               ) : produtosFiltrados.length === 0 ? (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-2)' }}>
+                  <td colSpan={podeEditarEstoque ? 8 : 7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-2)' }}>
                     Nenhum produto encontrado para o filtro atual.
                   </td>
                 </tr>
@@ -247,30 +245,32 @@ export function TelaEstoque({ empresa, usuario }) {
                         <strong>{prod.estoque_atual}</strong> {prod.unidade_medida}
                       </td>
                       <td className="mono">{obterProximaValidade(prod.id)}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: '4px' }}>
-                          <button
-                            type="button"
-                            className="btn ter"
-                            onClick={() => {
-                              setProdutoMovimentacao(prod);
-                              setModalMovAberto(true);
-                            }}
-                          >
-                            Movimentar
-                          </button>
-                          <button
-                            type="button"
-                            className="btn ter"
-                            onClick={() => {
-                              setProdutoEmEdicao(prod);
-                              setModalProdutoAberto(true);
-                            }}
-                          >
-                            Editar
-                          </button>
-                        </div>
-                      </td>
+                      {podeEditarEstoque && (
+                        <td style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', gap: '4px' }}>
+                            <button
+                              type="button"
+                              className="btn ter"
+                              onClick={() => {
+                                setProdutoMovimentacao(prod);
+                                setModalMovAberto(true);
+                              }}
+                            >
+                              Movimentar
+                            </button>
+                            <button
+                              type="button"
+                              className="btn ter"
+                              onClick={() => {
+                                setProdutoEmEdicao(prod);
+                                setModalProdutoAberto(true);
+                              }}
+                            >
+                              Editar
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   );
                 })
@@ -280,42 +280,36 @@ export function TelaEstoque({ empresa, usuario }) {
         </div>
       </section>
 
-      {/* Modais (Sheets em Liquid Glass) */}
-      <ModalProduto
-        empresaId={empresa.id}
-        usuarioId={usuario.id}
-        aberto={modalProdutoAberto}
-        produtoEdicao={produtoEmEdicao}
-        aoFechar={() => setModalProdutoAberto(false)}
-        aoSalvar={(msg) => {
-          carregarDadosEstoque();
-          exibirToast(msg);
-        }}
-      />
+      {podeEditarEstoque && modalProdutoAberto && (
+        <ModalProduto
+          empresaId={empresa.id}
+          usuarioId={usuario.id}
+          produtoEdicao={produtoEmEdicao}
+          aoFechar={() => setModalProdutoAberto(false)}
+          aoSalvar={recarregarAposAcao}
+        />
+      )}
 
-      <ModalMovimentacao
-        empresaId={empresa.id}
-        usuarioId={usuario.id}
-        aberto={modalMovAberto}
-        produto={produtoMovimentacao}
-        aoFechar={() => setModalMovAberto(false)}
-        aoConcluir={(msg) => {
-          carregarDadosEstoque();
-          exibirToast(msg);
-        }}
-      />
+      {podeEditarEstoque && modalMovAberto && produtoMovimentacao && (
+        <ModalMovimentacao
+          empresaId={empresa.id}
+          usuarioId={usuario.id}
+          produto={produtoMovimentacao}
+          aoFechar={() => setModalMovAberto(false)}
+          aoConcluir={recarregarAposAcao}
+        />
+      )}
 
-      <ModalImportarXML
-        empresaId={empresa.id}
-        usuarioId={usuario.id}
-        produtosExistentes={produtos}
-        aberto={modalXmlAberto}
-        aoFechar={() => setModalXmlAberto(false)}
-        aoConcluir={(msg) => {
-          carregarDadosEstoque();
-          exibirToast(msg);
-        }}
-      />
+      {podeEditarEstoque && modalXmlAberto && (
+        <ModalImportarXML
+          empresaId={empresa.id}
+          usuarioId={usuario.id}
+          produtosExistentes={produtos}
+          aberto={modalXmlAberto}
+          aoFechar={() => setModalXmlAberto(false)}
+          aoConcluir={recarregarAposAcao}
+        />
+      )}
 
       {toastTexto && (
         <div className="toast-container glass">

@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabaseClient.js';
 
-export function ModalCliente({ empresaId, aberto, clienteEdicao, aoFechar, aoSalvar }) {
+export function ModalCliente({ empresaId, limitePadrao, aberto, clienteEdicao, aoFechar, aoSalvar }) {
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [limiteCredito, setLimiteCredito] = useState('300.00');
@@ -23,10 +23,10 @@ export function ModalCliente({ empresaId, aberto, clienteEdicao, aoFechar, aoSal
     } else {
       setNome('');
       setTelefone('');
-      setLimiteCredito('300.00');
+      setLimiteCredito(Number(limitePadrao ?? 300).toFixed(2));
       setObservacao('');
     }
-  }, [aberto, clienteEdicao]);
+  }, [aberto, clienteEdicao, limitePadrao]);
 
   if (!aberto) return null;
 

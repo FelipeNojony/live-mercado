@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabaseClient.js';
 import { formatarMoeda } from '../../utils/balancaParser.js';
+import { temPermissao } from '../../utils/permissoes.js';
 import { ModalCliente } from './ModalCliente.jsx';
 import { ModalReceberFiado } from './ModalReceberFiado.jsx';
 import { ModalExtratoCliente } from './ModalExtratoCliente.jsx';
@@ -12,7 +13,7 @@ import './TelaClientes.css';
 export function TelaClientes({ empresa, usuario, caixaAtivo }) {
   const [clientes, setClientes] = useState([]);
   const [busca, setBusca] = useState('');
-  const [filtroStatus, setFiltroStatus] = useState('todos'); // 'todos' | 'devedores' | 'limite'
+  const [filtroStatus, setFiltroStatus] = useState('todos');
   const [carregando, setCarregando] = useState(true);
 
   const [modalClienteAberto, setModalClienteAberto] = useState(false);
@@ -22,6 +23,8 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
   const [modalExtratoAberto, setModalExtratoAberto] = useState(false);
   const [clienteExtrato, setClienteExtrato] = useState(null);
   const [toastTexto, setToastTexto] = useState(null);
+
+  const podeReceberFiado = temPermissao(usuario, 'acao_receber_fiado');
 
   useEffect(() => {
     carregarClientes();
@@ -46,7 +49,6 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
     setCarregando(false);
   }
 
-  // Cálculos dos KPIs da caderneta
   const totalAReceber = clientes.reduce(
     (acc, c) => acc + Math.max(0, Number(c.saldo_devedor || 0)),
     0
@@ -60,7 +62,6 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
     return limite > 0 && saldo >= limite;
   });
 
-  // Filtragem da tabela
   const clientesFiltrados = clientes.filter((c) => {
     const bateBusca =
       !busca.trim() ||
@@ -91,7 +92,6 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
 
   return (
     <div className="clientes-container">
-      {/* 3 KPIs Sólidos */}
       <section className="clientes-kpis">
         <div className="card">
           <div className="cap">Total a receber</div>
@@ -116,7 +116,6 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
         </div>
       </section>
 
-      {/* Tabela Principal Estilo Finder */}
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div className="clientes-toolbar">
           <div className="clientes-filtros-esq">
@@ -221,7 +220,7 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: '4px' }}>
-                          {saldo > 0 && (
+                          {saldo > 0 && podeReceberFiado && (
                             <button
                               type="button"
                               className="btn pri"
@@ -264,9 +263,9 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
         </div>
       </section>
 
-      {/* Modais (Sheets em Liquid Glass) */}
       <ModalCliente
         empresaId={empresa.id}
+        limitePadrao={empresa.limite_fiado_padrao}
         aberto={modalClienteAberto}
         clienteEdicao={clienteEmEdicao}
         aoFechar={() => setModalClienteAberto(false)}
@@ -276,18 +275,20 @@ export function TelaClientes({ empresa, usuario, caixaAtivo }) {
         }}
       />
 
-      <ModalReceberFiado
-        empresaId={empresa.id}
-        usuarioId={usuario.id}
-        caixaAtivo={caixaAtivo}
-        aberto={modalReceberAberto}
-        cliente={clienteRecebimento}
-        aoFechar={() => setModalReceberAberto(false)}
-        aoConcluir={(msg) => {
-          carregarClientes();
-          exibirToast(msg);
-        }}
-      />
+      {podeReceberFiado && (
+        <ModalReceberFiado
+          empresaId={empresa.id}
+          usuarioId={usuario.id}
+          caixaAtivo={caixaAtivo}
+          aberto={modalReceberAberto}
+          cliente={clienteRecebimento}
+          aoFechar={() => setModalReceberAberto(false)}
+          aoConcluir={(msg) => {
+            carregarClientes();
+            exibirToast(msg);
+          }}
+        />
+      )}
 
       <ModalExtratoCliente
         empresaId={empresa.id}
