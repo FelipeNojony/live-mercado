@@ -1,0 +1,65 @@
+/* ============================================================================
+   ESTILOS DA TELA DE AUTENTICAÇÃO (LOGIN)
+   Cartão Liquid Glass centralizado sobre canvas sólido (--bg)
+   ============================================================================ */
+.login-pagina {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 20px;
+  position: relative;
+}
+
+.login-tema-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.login-caixa {
+  width: 100%;
+  max-width: 380px;
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: var(--sh-sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-titulo {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.login-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.login-erro {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  border: .5px solid color-mix(in srgb, var(--red) 35%, transparent);
+  font-size: 12px;
+}
+
+.login-dica-piloto {
+  padding-top: 12px;
+  border-top: .5px solid var(--sep);
+  font-size: 11.5px;
+  color: var(--text-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

@@ -1,0 +1,119 @@
+/* ============================================================================
+   ESTILOS DO MÓDULO DE DASHBOARD GERENCIAL
+   Camada sólida seguindo métricas, barras de progresso e tabela Finder do DESIGN.md
+   ============================================================================ */
+.dash-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Barra superior de filtro de período */
+.dash-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dash-periodos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Grade de 4 KPIs principais */
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.dash-kpi-valor {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 4px 0 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-kpi-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* Grade intermediária: Formas de pagamento + Alertas críticos */
+.dash-grade-meio {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+}
+
+/* Barras horizontais de distribuição por pagamento */
+.dash-pag-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dash-pag-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-pag-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+}
+
+.dash-barra-trilho {
+  width: 100%;
+  height: 6px;
+  background: var(--fill);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.dash-barra-preenchimento {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width 0.25s ease;
+}
+
+/* Lista de alertas com atalho direto */
+.dash-alertas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dash-alerta-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-2);
+  border: .5px solid var(--sep);
+  border-radius: var(--r-sm);
+}
+
+/* Grade inferior: Auditoria de Caixa + Top 5 Produtos */
+.dash-grade-inferior {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+}
+
+.dash-tabela-wrapper {
+  overflow-x: auto;
+  border: .5px solid var(--sep);
+  border-radius: var(--r-sm);
+  margin-top: 10px;
+}

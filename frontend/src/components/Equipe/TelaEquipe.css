@@ -1,0 +1,90 @@
+/* ============================================================================
+   ESTILOS DA TELA DE EQUIPE E CONTROLE DE ACESSOS
+   Cards clicáveis estilo macOS System Settings
+   ============================================================================ */
+.equipe-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.equipe-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.equipe-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Grade responsiva de cards de funcionários */
+.equipe-grade-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 10px;
+}
+
+.equipe-card {
+  background: var(--bg);
+  border: .5px solid var(--sep);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.equipe-card:hover {
+  background: var(--fill-h);
+  border-color: var(--sep-2);
+}
+
+.equipe-card-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.equipe-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.equipe-card-nome {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.equipe-card-email {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.equipe-card-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: .5px solid var(--sep);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
