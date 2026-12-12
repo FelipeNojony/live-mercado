@@ -14,6 +14,7 @@ import { TelaClientes } from './components/Clientes/TelaClientes.jsx';
 import { TelaEquipe } from './components/Equipe/TelaEquipe.jsx';
 import { TelaConfiguracoes } from './components/Configuracoes/TelaConfiguracoes.jsx';
 import './App.css';
+import './responsivo.css';
 
 const CHAVE_SESSAO_STORAGE = 'live_mercado_usuario_logado';
 
@@ -28,6 +29,7 @@ export default function App() {
   });
 
   const [abaAtiva, setAbaAtiva] = useState('dashboard');
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
   const [temaEscuro, setTemaEscuro] = useState(false);
   const [empresa, setEmpresa] = useState(null);
   const [caixaAtivo, setCaixaAtivo] = useState(null);
@@ -37,7 +39,6 @@ export default function App() {
     document.documentElement.classList.toggle('dark', temaEscuro);
   }, [temaEscuro]);
 
-  // Carrega dados da empresa, caixa aberto e sincroniza permissões atualizadas do usuário
   useEffect(() => {
     if (!usuario) return;
 
@@ -64,7 +65,6 @@ export default function App() {
       if (resEmp.data) setEmpresa(resEmp.data);
       setCaixaAtivo(resCxa.data || null);
 
-      // Se o administrador bloqueou este funcionário enquanto ele estava logado, encerra a sessão
       if (resUsr.data) {
         if (resUsr.data.ativo === false) {
           encerrarSessao();
@@ -73,7 +73,6 @@ export default function App() {
         setUsuario(resUsr.data);
         localStorage.setItem(CHAVE_SESSAO_STORAGE, JSON.stringify(resUsr.data));
 
-        // Direciona para a primeira tela permitida caso a atual não esteja liberada
         const ordemTelas = [
           { id: 'dashboard', perm: 'tela_dashboard' },
           { id: 'pdv', perm: 'tela_pdv' },
@@ -99,6 +98,11 @@ export default function App() {
     carregarContextoEmpresa();
   }, [usuario?.id]);
 
+  function navegarPara(novaAba) {
+    setAbaAtiva(novaAba);
+    setMenuMobileAberto(false);
+  }
+
   function handleAutenticar(usuarioAutenticado) {
     localStorage.setItem(CHAVE_SESSAO_STORAGE, JSON.stringify(usuarioAutenticado));
     setUsuario(usuarioAutenticado);
@@ -115,9 +119,9 @@ export default function App() {
     setUsuario(null);
     setEmpresa(null);
     setCaixaAtivo(null);
+    setMenuMobileAberto(false);
   }
 
-  // Exibe tela de login caso não haja usuário autenticado
   if (!usuario) {
     return (
       <TelaLogin
@@ -145,14 +149,34 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="app-sidebar glass">
+      {menuMobileAberto && (
+        <div
+          className="sidebar-mobile-backdrop"
+          onClick={() => setMenuMobileAberto(false)}
+        />
+      )}
+
+      <aside className={`app-sidebar glass ${menuMobileAberto ? 'aberto' : ''}`}>
         <div>
-          <div className="sidebar-marca">
-            <div className="marca-quadrado">M</div>
-            <div>
-              <div className="marca-nome">Live Stock</div>
-              <div className="marca-sub">by Live Tech</div>
+          <div className="sidebar-marca" style={{ justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="marca-quadrado">M</div>
+              <div>
+                <div className="marca-nome">Live Mercado</div>
+                <div className="marca-sub">by Live Tech</div>
+              </div>
             </div>
+
+            {menuMobileAberto && (
+              <button
+                type="button"
+                className="btn ter"
+                onClick={() => setMenuMobileAberto(false)}
+                aria-label="Fechar menu"
+              >
+                ✕
+              </button>
+            )}
           </div>
 
           {podeDashboard && (
@@ -161,7 +185,7 @@ export default function App() {
               <button
                 type="button"
                 className={`sidebar-item ${abaAtiva === 'dashboard' ? 'ativo' : ''}`}
-                onClick={() => setAbaAtiva('dashboard')}
+                onClick={() => navegarPara('dashboard')}
               >
                 <span className="sidebar-item-esq">
                   <span className="sidebar-icone">◫</span>
@@ -178,7 +202,7 @@ export default function App() {
                 <button
                   type="button"
                   className={`sidebar-item ${abaAtiva === 'pdv' ? 'ativo' : ''}`}
-                  onClick={() => setAbaAtiva('pdv')}
+                  onClick={() => navegarPara('pdv')}
                 >
                   <span className="sidebar-item-esq">
                     <span className="sidebar-icone">⌘</span>
@@ -192,7 +216,7 @@ export default function App() {
                 <button
                   type="button"
                   className={`sidebar-item ${abaAtiva === 'caixa' ? 'ativo' : ''}`}
-                  onClick={() => setAbaAtiva('caixa')}
+                  onClick={() => navegarPara('caixa')}
                 >
                   <span className="sidebar-item-esq">
                     <span className="sidebar-icone">◈</span>
@@ -205,12 +229,12 @@ export default function App() {
 
           {(podeProdutos || podeFiado) && (
             <div className="sidebar-secao">
-              <div className="cap sidebar-secao-titulo">Controle</div>
+              <div className="cap sidebar-secao-titulo">Retaguarda</div>
               {podeProdutos && (
                 <button
                   type="button"
                   className={`sidebar-item ${abaAtiva === 'produtos' ? 'ativo' : ''}`}
-                  onClick={() => setAbaAtiva('produtos')}
+                  onClick={() => navegarPara('produtos')}
                 >
                   <span className="sidebar-item-esq">
                     <span className="sidebar-icone">▤</span>
@@ -223,7 +247,7 @@ export default function App() {
                 <button
                   type="button"
                   className={`sidebar-item ${abaAtiva === 'fiado' ? 'ativo' : ''}`}
-                  onClick={() => setAbaAtiva('fiado')}
+                  onClick={() => navegarPara('fiado')}
                 >
                   <span className="sidebar-item-esq">
                     <span className="sidebar-icone">◎</span>
@@ -240,7 +264,7 @@ export default function App() {
               <button
                 type="button"
                 className={`sidebar-item ${abaAtiva === 'equipe' ? 'ativo' : ''}`}
-                onClick={() => setAbaAtiva('equipe')}
+                onClick={() => navegarPara('equipe')}
               >
                 <span className="sidebar-item-esq">
                   <span className="sidebar-icone">❖</span>
@@ -251,7 +275,7 @@ export default function App() {
               <button
                 type="button"
                 className={`sidebar-item ${abaAtiva === 'configuracoes' ? 'ativo' : ''}`}
-                onClick={() => setAbaAtiva('configuracoes')}
+                onClick={() => navegarPara('configuracoes')}
               >
                 <span className="sidebar-item-esq">
                   <span className="sidebar-icone">⚙</span>
@@ -302,19 +326,30 @@ export default function App() {
 
       <div className="app-main">
         <header className="app-header">
-          <div>
-            <h1 className="header-titulo">
-              {abaAtiva === 'dashboard' && 'Dashboard'}
-              {abaAtiva === 'pdv' && 'Frente de caixa'}
-              {abaAtiva === 'caixa' && 'Controle de caixa'}
-              {abaAtiva === 'produtos' && 'Produtos e estoque'}
-              {abaAtiva === 'fiado' && 'Clientes e caderneta'}
-              {abaAtiva === 'equipe' && 'Equipe e acessos'}
-              {abaAtiva === 'configuracoes' && 'Configurações do sistema'}
-            </h1>
-            <p className="header-subtitulo">
-              {empresa.nome_fantasia} · {ehAdmin ? 'Administrador' : 'Operador'}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              type="button"
+              className="btn btn-menu-mobile"
+              onClick={() => setMenuMobileAberto(true)}
+              aria-label="Abrir menu de navegação"
+            >
+              ☰ Menu
+            </button>
+
+            <div>
+              <h1 className="header-titulo">
+                {abaAtiva === 'dashboard' && 'Dashboard'}
+                {abaAtiva === 'pdv' && 'Frente de caixa'}
+                {abaAtiva === 'caixa' && 'Controle de caixa'}
+                {abaAtiva === 'produtos' && 'Produtos e estoque'}
+                {abaAtiva === 'fiado' && 'Clientes e caderneta'}
+                {abaAtiva === 'equipe' && 'Equipe e acessos'}
+                {abaAtiva === 'configuracoes' && 'Configurações do sistema'}
+              </h1>
+              <p className="header-subtitulo">
+                {empresa.nome_fantasia} · {ehAdmin ? 'Administrador' : 'Operador'}
+              </p>
+            </div>
           </div>
 
           <div className="header-acoes">
@@ -331,7 +366,7 @@ export default function App() {
           {abaAtiva === 'dashboard' && podeDashboard && (
             <TelaDashboard
               empresa={empresa}
-              aoNavegar={(destino) => setAbaAtiva(destino)}
+              aoNavegar={(destino) => navegarPara(destino)}
             />
           )}
 
@@ -339,13 +374,13 @@ export default function App() {
             caixaAtivo ? (
               <TelaPDV empresa={empresa} usuario={usuario} caixaAtivo={caixaAtivo} />
             ) : (
-              <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                 <div className="status-pill">
                   <span className="dot" style={{ background: 'var(--orange)' }}></span>
                   <span>O caixa está fechado. Abra um turno no Controle de Caixa para registrar vendas.</span>
                 </div>
                 {podeCaixa && (
-                  <button type="button" className="btn pri" onClick={() => setAbaAtiva('caixa')}>
+                  <button type="button" className="btn pri" onClick={() => navegarPara('caixa')}>
                     Ir para Controle de caixa
                   </button>
                 )}
